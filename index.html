@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Особенности пасторского служения (Урок 9)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover:not(:disabled) { transform: translateX(5px); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-10 px-4 font-sans text-gray-800">
+
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold uppercase tracking-wider">Урок 9</h1>
+            <p class="opacity-80">Особенности пасторского служения</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress" class="bg-indigo-400 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-8">
+            <div id="question-area" class="fade-in">
+                <div id="q-number" class="text-indigo-600 font-bold mb-2">Вопрос 1 из 10</div>
+                <h2 id="q-text" class="text-xl font-semibold mb-6">Загрузка вопроса...</h2>
+                
+                <div id="options" class="space-y-3">
+                    <!-- Options will be here -->
+                </div>
+
+                <div id="feedback" class="mt-6 p-4 rounded-lg hidden">
+                    <p id="feedback-text" class="font-medium"></p>
+                </div>
+
+                <button id="next-btn" class="mt-8 w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 hidden">
+                    СЛЕДУЮЩИЙ ВОПРОС
+                </button>
+            </div>
+
+            <!-- Result Area -->
+            <div id="result-area" class="hidden text-center fade-in">
+                <h2 class="text-3xl font-bold mb-4">Тест завершен!</h2>
+                <div class="text-6xl mb-6" id="score-emoji">🎉</div>
+                <p class="text-xl mb-2">Ваш результат:</p>
+                <div class="text-5xl font-black text-indigo-600 mb-6" id="score-text">0 / 10</div>
+                <p id="result-message" class="text-gray-600 mb-8 italic"></p>
+                <button onclick="location.reload()" class="bg-gray-200 text-gray-700 px-8 py-3 rounded-lg font-bold hover:bg-gray-300">
+                    ПРОЙТИ ЕЩЕ РАЗ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "В чем заключается принципиальное различие между управлением церковью и её направлением, согласно уроку?",
+                options: [
+                    { t: "Управление — это прерогатива Бога, а направление — функция пастора.", c: false, r: "В уроке утверждается обратное: техническое управление доверено человеку, но стратегическое направление принадлежит Господу." },
+                    { t: "Управление — это функция пастора, а направление — исключительная прерогатива Бога.", c: true, r: "Пастор организует процессы, но именно Бог задает вектор движения и конечную цель для Своей церкви." },
+                    { t: "Обе функции полностью лежат на плечах церковного совета.", c: false, r: "Это исключает духовную роль пастора как Божьего ставленника и суверенитет Бога в вопросах видения." },
+                    { t: "Различий не существует, это синонимы в контексте служения.", c: false, r: "Урок четко разделяет эти понятия, чтобы подчеркнуть зависимость служителя от Божьего водительства." }
+                ]
+            },
+            {
+                q: "Что в контексте урока понимается под термином «Видение»?",
+                options: [
+                    { t: "Детальный пошаговый план действий на ближайшие 10 лет.", c: false, r: "План — это путь, а видение касается конечного результата." },
+                    { t: "Конечный пункт назначения, а не сам путь.", c: true, r: "Видение — это образ будущего, который дает Бог, в то время как дороги к нему могут быть разными." },
+                    { t: "Способность пастора предсказывать будущее прихожан.", c: false, r: "Видение в данном контексте относится к развитию общины, а не к личному прорицанию." },
+                    { t: "Свод правил и уставов общины.", c: false, r: "Правила регулируют поведение, но не описывают вдохновляющую цель." }
+                ]
+            },
+            {
+                q: "Согласно уроку, пастор — это прежде всего...",
+                options: [
+                    { t: "Наемный работник, выбранный голосованием большинства.", c: false, r: "Это обесценивает духовную природу призвания." },
+                    { t: "Ставленник Божий, облеченный Его доверием.", c: true, r: "Пасторское служение рассматривается как дар и назначение от Бога." },
+                    { t: "Администратор, ответственный только за финансы.", c: false, r: "Это слишком узкое понимание, игнорирующее духовное попечение." },
+                    { t: "Человек, не имеющий права на ошибки.", c: false, r: "Пастор остается человеком, но его статус определяется призванием." }
+                ]
+            },
+            {
+                q: "Что является необходимым условием для полноценного функционирования пасторского дара в общине?",
+                options: [
+                    { t: "Наличие высшего теологического образования.", c: false, r: "Образование важно, но без признания дара оно не дает авторитета." },
+                    { t: "Признание этого дара со стороны людей (общины).", c: true, r: "Без признания людьми пастор не сможет полноценно служить в этой среде." },
+                    { t: "Единоличное принятие всех решений без обсуждения.", c: false, r: "Это ведет к диктатуре, а не к здоровому служению." },
+                    { t: "Отсутствие каких-либо критических замечаний в адрес пастора.", c: false, r: "Критика возможна, важно лишь то, как она выражается." }
+                ]
+            },
+            {
+                q: "Как Библия (1 Тим. 5:19) предписывает принимать обвинения на пастора?",
+                options: [
+                    { t: "Немедленно выносить на публичное обсуждение.", c: false, r: "Это противоречит принципу защиты служителя от пустых наветов." },
+                    { t: "Принимать не иначе, как при двух или трех свидетелях.", c: true, r: "Это правило защищает пастора от субъективных или ложных обвинений." },
+                    { t: "Игнорировать любые обвинения, так как пастор неприкосновенен.", c: false, r: "Библия не учит безнаказанности, но устанавливает порядок." },
+                    { t: "Только если обвинение подано в письменном виде с печатью.", c: false, r: "Писание делает акцент на свидетелях, а не на бумаге." }
+                ]
+            },
+            {
+                q: "Какое из утверждений о послушании пастору верно согласно материалу?",
+                options: [
+                    { t: "Послушание должно быть абсолютным в любой ситуации.", c: false, r: "Абсолютное послушание принадлежит только Богу." },
+                    { t: "Если пастор явно «сошел с маршрута», Бог не накажет за прекращение подчинения.", c: true, r: "Послушание пастору обусловлено его верностью Божьему пути." },
+                    { t: "Послушание пастору вообще не требуется.", c: false, r: "Писание призывает повиноваться наставникам." },
+                    { t: "Нужно подчиняться только в финансовых вопросах.", c: false, r: "Послушание касается духовного руководства и устройства церкви." }
+                ]
+            },
+            {
+                q: "Почему важно уметь «вместе искать пути», когда понятна цель?",
+                options: [
+                    { t: "Чтобы пастор мог переложить ответственность на других.", c: false, r: "Это уклонение от руководства, а не командная работа." },
+                    { t: "Потому что планы могут меняться, но общая цель объединяет.", c: true, r: "Общая цель позволяет проявлять гибкость в методах." },
+                    { t: "Это пустая трата времени.", c: false, r: "Это игнорирует принцип участия Тела Христова." },
+                    { t: "Чтобы запутать оппонентов.", c: false, r: "Цель — эффективность служения, а не интриги." }
+                ]
+            },
+            {
+                q: "Что рекомендуется сделать, если личное общение по проблеме пастора не помогло?",
+                options: [
+                    { t: "Начать собирать коалицию против него.", c: false, r: "Это путь разделения и сплетен." },
+                    { t: "Отойти в сторону и позволить Богу решить ситуацию.", c: true, r: "Иногда нужно доверить суд Богу, вместо самосуда." },
+                    { t: "Перестать ходить в церковь вообще.", c: false, r: "Уход из-за человека часто вредит самому верующему." },
+                    { t: "Написать анонимную жалобу.", c: false, r: "Анонимность не соответствует принципу открытости." }
+                ]
+            },
+            {
+                q: "В чем опасность непризнания пасторского дара в церкви?",
+                options: [
+                    { t: "Это приведет к уменьшению пожертвований.", c: false, r: "Это лишь внешнее следствие проблемы." },
+                    { t: "Дар не сможет приносить плод из-за отсутствия доверия.", c: true, r: "Без признания общиной духовная власть пастора не реализуется." },
+                    { t: "Пастор будет искать светскую работу.", c: false, r: "Главная беда — в отсутствии духовного созидания церкви." },
+                    { t: "Никакой опасности нет.", c: false, r: "Игнорирование Божьего порядка мешает Его работе." }
+                ]
+            },
+            {
+                q: "Что означает фраза «Пастор — ставленник Божий» для самого служителя?",
+                options: [
+                    { t: "Он не несет ответственности перед людьми.", c: false, r: "Пастор подотчетен и Богу, и церковному порядку." },
+                    { t: "Он несет особую ответственность перед Тем, Кто его поставил.", c: true, r: "Статус ставленника — это высокая планка ответственности." },
+                    { t: "Это право на роскошную жизнь.", c: false, r: "Лидерство основано на жертвенности, а не на выгоде." },
+                    { t: "Его слова всегда равны словам Бога.", c: false, r: "Его слова всегда должны сверяться с Писанием." }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        const qNumber = document.getElementById('q-number');
+        const qText = document.getElementById('q-text');
+        const optionsContainer = document.getElementById('options');
+        const feedback = document.getElementById('feedback');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+        const questionArea = document.getElementById('question-area');
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        const resultMsg = document.getElementById('result-message');
+
+        function loadQuestion() {
+            answered = false;
+            const data = quizData[currentQuestion];
+            qNumber.innerText = `Вопрос ${currentQuestion + 1} из ${quizData.length}`;
+            qText.innerText = data.q;
+            optionsContainer.innerHTML = '';
+            feedback.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            progress.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+
+            data.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-indigo-300 bg-gray-50 font-medium";
+                btn.innerText = opt.t;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, btn) {
+            if (answered) return;
+            answered = true;
+            const data = quizData[currentQuestion];
+            const isCorrect = data.options[index].c;
+
+            // Mark options
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach((b, i) => {
+                b.disabled = true;
+                if (data.options[i].c) {
+                    b.classList.remove('bg-gray-50', 'border-gray-200');
+                    b.classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                btn.classList.add('ring-4', 'ring-green-200');
+                feedback.className = "mt-6 p-4 rounded-lg bg-green-50 text-green-800";
+            } else {
+                btn.classList.remove('bg-gray-50', 'border-gray-200');
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+                feedback.className = "mt-6 p-4 rounded-lg bg-red-50 text-red-800";
+            }
+
+            feedbackText.innerText = data.options[index].r;
+            feedback.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.innerText = "ПОСМОТРЕТЬ РЕЗУЛЬТАТ";
+            }
+        }
+
+        nextBtn.onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        };
+
+        function showResults() {
+            progress.style.width = "100%";
+            questionArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+            scoreText.innerText = `${score} / ${quizData.length}`;
+            
+            if (score === 10) {
+                resultMsg.innerText = "Превосходно! Вы полностью усвоили принципы пасторского служения.";
+            } else if (score >= 7) {
+                resultMsg.innerText = "Хороший результат. Вы понимаете основы Божьего устройства в церкви.";
+            } else {
+                resultMsg.innerText = "Рекомендуется переслушать урок, чтобы лучше закрепить важные аспекты ответственности и видения.";
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
